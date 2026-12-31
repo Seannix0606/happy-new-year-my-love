@@ -11,6 +11,19 @@
 <body class="not-started">
   <canvas id="game" aria-hidden="true"></canvas>
 
+  <!-- Lock screen: shown until midnight on Jan 1 (her phone's clock) -->
+  <div class="lock" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-stars" aria-hidden="true"></div>
+    <div class="lock-card">
+      <div class="lock-icon" id="lock-icon" aria-hidden="true">🔒</div>
+      <p class="eyebrow light">A New Year's surprise for <span class="js-her-name">you</span></p>
+      <h1 id="lock-title">Not yet, <span class="js-her-name">my love</span> 🤫</h1>
+      <p class="lock-sub">This opens at <strong>12:00 AM on January 1, <span class="js-next-year">2027</span></strong>. Come back at midnight.</p>
+      <div class="lock-clock" id="lock-clock" aria-live="off">--:--:--</div>
+      <p class="lock-hint">Keep this page open and it will unlock by itself 💛</p>
+    </div>
+  </div>
+
   <!-- Start screen -->
   <div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
     <div class="start-card">

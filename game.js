@@ -695,6 +695,7 @@
 
   // ---------- buttons ----------
   $("serve").addEventListener("click", () => {
+    if (window.__isLocked && window.__isLocked()) return;
     audio(); sfx.serve();
     started = true;
     document.body.classList.add("started");
@@ -730,6 +731,53 @@
     }
   }
   tick(); setInterval(tick, 1000);
+
+  // ---------- midnight lock ----------
+  // Until 12:00 AM on Jan 1 (by her phone's clock) only the lock screen shows; it opens by itself at midnight.
+  const lockEl = $("lock");
+  let locked = new Date() < midnight;
+  if (locked) {
+    lockEl.hidden = false;
+    $("start").setAttribute("aria-hidden", "true");
+    const starBox = lockEl.querySelector(".lock-stars");
+    for (let k = 0; k < 70; k++) {
+      const i = document.createElement("i");
+      i.style.left = Math.random() * 100 + "%"; i.style.top = Math.random() * 100 + "%";
+      i.style.animationDelay = (Math.random() * 3).toFixed(2) + "s";
+      starBox.appendChild(i);
+    }
+    const pad = (n) => String(n).padStart(2, "0");
+    const lockTick = () => {
+      const ms = midnight - new Date();
+      if (ms <= 0) { unlock(); return; }
+      const d = Math.floor(ms / 8.64e7), h = Math.floor((ms % 8.64e7) / 3.6e6), m = Math.floor((ms % 3.6e6) / 6e4), sec = Math.floor((ms % 6e4) / 1000);
+      $("lock-clock").textContent = (d ? d + "d " : "") + pad(h) + ":" + pad(m) + ":" + pad(sec);
+    };
+    const lockTimer = setInterval(lockTick, 250);
+    lockTick();
+    function unlock() {
+      if (!locked) return;
+      locked = false;
+      clearInterval(lockTimer);
+      $("lock-icon").textContent = "🔓";
+      $("lock-clock").textContent = "Happy New Year! 🎉";
+      sfx.fanfare();
+      const em = ["🎆", "🎉", "✨", "💛", "🥎", "🎇", "💖"];
+      for (let k = 0; k < 46; k++) {
+        const b = document.createElement("span");
+        b.className = "lock-burst";
+        b.textContent = em[k % em.length];
+        const a = Math.random() * Math.PI * 2, dist = 120 + Math.random() * Math.max(innerWidth, innerHeight) * 0.45;
+        b.style.setProperty("--dx", Math.cos(a) * dist + "px");
+        b.style.setProperty("--dy", Math.sin(a) * dist + "px");
+        b.style.animationDelay = (Math.random() * 0.4).toFixed(2) + "s";
+        lockEl.appendChild(b);
+      }
+      setTimeout(() => lockEl.classList.add("opening"), 1600);
+      setTimeout(() => { lockEl.hidden = true; $("start").removeAttribute("aria-hidden"); }, 2900);
+    }
+  }
+  window.__isLocked = () => locked;
 
   // test hook (harmless): lets an automated check teleport the ball
   window.__rally = { ball, paddles, HOME, get hits() { return hits; } };
